@@ -1,8 +1,45 @@
+import json
 import os
+import threading
+from datetime import datetime, timezone
+from pathlib import Path
 
 from flask import Flask, render_template, request, jsonify, Response
+from markupsafe import escape
 
 app = Flask(__name__)
+
+# ---- Usage logging ----------------------------------------------------------
+# Every chat that passes through the /chat proxy is appended to a JSON-lines file
+# so you can see whether (and how) visitors are using the bot. View it at
+# /admin/chats?key=YOUR_ADMIN_PASSWORD (set ADMIN_PASSWORD in the environment).
+# Note: on hosts with an ephemeral filesystem (e.g. free Render), this log resets
+# when the app restarts/redeploys — fine for a demo, not a permanent record.
+DATA_DIR = Path(__file__).parent / "data"
+CHAT_LOG = DATA_DIR / "chat_log.jsonl"
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
+_log_lock = threading.Lock()
+
+
+def _client_ip() -> str:
+    fwd = request.headers.get("X-Forwarded-For", "")
+    return fwd.split(",")[0].strip() if fwd else (request.remote_addr or "?")
+
+
+def _log_chat(message: str, answer: str, ok: bool) -> None:
+    entry = {
+        "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "ip": _client_ip(),
+        "message": message,
+        "answer": answer,
+        "ok": ok,
+    }
+    try:
+        DATA_DIR.mkdir(exist_ok=True)
+        with _log_lock, CHAT_LOG.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    except Exception:
+        pass  # logging must never break the chat
 
 # Optional password gate — set SITE_PASSWORD in the host's environment and the
 # whole site asks for a password (any username works). Leave it unset for open
@@ -88,12 +125,73 @@ def chat():
     try:
         answer = _chat_client().predict(message, api_name="/chat")
     except Exception:
+        _log_chat(message, "(connection error)", ok=False)
         return jsonify({
             "answer": "Sorry, I had trouble connecting. Please try again, "
                       "or call reception on 01234 567890.",
             "sources": [],
         }), 502
+    _log_chat(message, answer, ok=True)
     return jsonify({"answer": answer, "sources": []})
+
+
+@app.route("/admin/chats")
+def admin_chats():
+    """Password-protected usage dashboard. Open /admin/chats?key=ADMIN_PASSWORD."""
+    if not ADMIN_PASSWORD or request.args.get("key") != ADMIN_PASSWORD:
+        return Response(
+            "Not authorised. Set ADMIN_PASSWORD in the environment, then open "
+            "/admin/chats?key=YOUR_ADMIN_PASSWORD",
+            403,
+        )
+
+    entries = []
+    if CHAT_LOG.exists():
+        with CHAT_LOG.open(encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    try:
+                        entries.append(json.loads(line))
+                    except Exception:
+                        pass
+
+    total = len(entries)
+    visitors = len({e.get("ip") for e in entries})
+    first = entries[0]["ts"] if entries else "—"
+    last = entries[-1]["ts"] if entries else "—"
+    rows = "".join(
+        f"<tr><td>{escape(e.get('ts',''))}</td><td>{escape(e.get('ip',''))}</td>"
+        f"<td>{escape(e.get('message',''))}</td><td>{escape(e.get('answer',''))}</td></tr>"
+        for e in reversed(entries[-300:])
+    ) or "<tr><td colspan='4' style='text-align:center;padding:24px'>No chats yet.</td></tr>"
+
+    return f"""<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot usage</title>
+<style>
+  body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f3ec;color:#2b241a}}
+  header{{background:linear-gradient(135deg,#7d6a47,#5c4d33);color:#fff;padding:18px 20px}}
+  h1{{margin:0;font-size:1.2rem}}
+  .cards{{display:flex;gap:14px;flex-wrap:wrap;padding:18px 20px}}
+  .card{{background:#fff;border:1px solid #ece6da;border-radius:12px;padding:14px 18px;min-width:120px}}
+  .card .n{{font-size:1.6rem;font-weight:700}}
+  .card .l{{font-size:.78rem;color:#8a7f6a;text-transform:uppercase;letter-spacing:.04em}}
+  table{{width:calc(100% - 40px);margin:0 20px 40px;border-collapse:collapse;background:#fff;border:1px solid #ece6da;border-radius:12px;overflow:hidden}}
+  th,td{{text-align:left;padding:9px 12px;border-bottom:1px solid #f0ebe0;font-size:.86rem;vertical-align:top}}
+  th{{background:#efe9dd;position:sticky;top:0}}
+  td:nth-child(3){{max-width:260px}} td:nth-child(4){{max-width:420px;color:#4a4032}}
+</style></head><body>
+<header><h1>The Willowbrook Inn — chatbot usage</h1></header>
+<div class="cards">
+  <div class="card"><div class="n">{total}</div><div class="l">Messages</div></div>
+  <div class="card"><div class="n">{visitors}</div><div class="l">Visitors (by IP)</div></div>
+  <div class="card"><div class="n" style="font-size:.95rem">{escape(first)}</div><div class="l">First (UTC)</div></div>
+  <div class="card"><div class="n" style="font-size:.95rem">{escape(last)}</div><div class="l">Latest (UTC)</div></div>
+</div>
+<table><thead><tr><th>Time (UTC)</th><th>Visitor</th><th>Question</th><th>Answer</th></tr></thead>
+<tbody>{rows}</tbody></table>
+</body></html>"""
 
 
 @app.route("/")
