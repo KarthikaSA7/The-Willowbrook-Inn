@@ -41,8 +41,12 @@ h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; margin: 0 0 .4em; }
 /* Sections */
 .section { padding: 60px 48px; }
 .section.alt { background: #f2ece1; }
-.card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 24px; }
-.card { background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+/* Ten rooms: four per row with the last two centred, so no card is left alone. */
+.card-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: 24px; }
+.card { flex: 0 1 calc((100% - 72px) / 4); background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+@media (max-width: 1150px) {
+  .card { flex-basis: calc((100% - 24px) / 2); }
+}
 .card-image { height: 200px; background-size: cover; background-position: center; }
 .card h3, .card p { padding: 0 16px; }
 .card p:last-child { padding-bottom: 16px; color: #6b6255; }
@@ -164,7 +168,7 @@ h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; margin: 0 0 .4em; }
 .thread-body .wa-bubble.out { background: #e3f3d4; }
 
 @media (max-width: 900px) {
-  .card-grid { grid-template-columns: 1fr; }
+  .card { flex-basis: 100%; }
   .dashboard { grid-template-columns: 1fr; }
   .site-nav { padding: 16px 20px; }
   .section { padding: 40px 20px; }

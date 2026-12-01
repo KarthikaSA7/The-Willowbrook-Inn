@@ -142,7 +142,17 @@
 <script>
   const API_URL = "{{ chatbot.api_url }}";
   const HOTEL_ID = "{{ chatbot.hotel_id }}";
-  const GREETING = "Hello! 👋 I'm the virtual assistant for {{ hotel_name }}. Ask me about rooms, breakfast, parking, pets, or anything about your stay.";
+  const GREETING = "Hello! 👋 I'm the virtual concierge for {{ hotel_name }}. Ask me about rooms, prices, availability or anything about your stay, and I can help you start a booking enquiry.";
+
+  // A random id for this page visit. The server uses it to keep this visitor's
+  // conversation separate from every other visitor's.
+  function newConversationId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  const CONVERSATION_ID = newConversationId();
 
   // Profile picture for the assistant's message avatar.
   const AVATAR_URL = "{{ chatbot.avatar_url }}";
@@ -214,7 +224,7 @@
       const res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ hotel_id: HOTEL_ID, message: text, history: history.slice(0, -1) }),
+        body: JSON.stringify({ hotel_id: HOTEL_ID, message: text, conversation_id: CONVERSATION_ID, history: history.slice(0, -1) }),
       });
       typing.remove();
       if (!res.ok) throw new Error("Server error " + res.status);
@@ -223,7 +233,7 @@
       history.push({ role: "assistant", content: data.answer });
     } catch (err) {
       typing.remove();
-      addMessage("bot", "Sorry, I had trouble connecting. Please try again, or call reception on 01234 567890.");
+      addMessage("bot", "Sorry, I had trouble connecting. Please try again, or call us on {{ contact.phone }}.");
     } finally {
       sendBtn.disabled = false;
       input.focus();

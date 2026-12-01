@@ -12,7 +12,7 @@
 
 <header class="hero" style="background-image: linear-gradient(180deg, rgba(30,24,16,.25), rgba(30,24,16,.55)), url('/static/img/hero.jpg');">
   <div class="hero-text">
-    <p class="eyebrow">BOUTIQUE HOTEL &middot; EST. 2010</p>
+    <p class="eyebrow">INDEPENDENT BOUTIQUE HOTEL &middot; BOURTON-ON-THE-WATER</p>
     <h1>{{ hotel_name }}</h1>
     <p class="tagline">{{ tagline }}</p>
     <a href="#rooms" class="btn btn-primary">Explore Our Rooms</a>
@@ -21,66 +21,57 @@
 
 <section class="section" id="rooms">
   <h2>Rooms &amp; Suites</h2>
+  <p class="section-sub">Ten individually named rooms. Breakfast is included in every rate.</p>
   <div class="card-grid">
+    <div class="card">
+      <div class="card-image" style="background-image: url('/static/img/room-attic.jpg');"></div>
+      <h3>Rose Attic</h3>
+      <p>Cosy double, king-size bed, garden-facing window, &pound;120/night</p>
+    </div>
     <div class="card">
       <div class="card-image" style="background-image: url('/static/img/room-garden.jpg');"></div>
       <h3>Garden Room</h3>
-      <p>Queen bed, courtyard view, from &pound;145/night</p>
+      <p>King-size bed, garden view, small seating area, &pound;145/night</p>
+    </div>
+    <div class="card">
+      <div class="card-image" style="background-image: url('/static/img/room-coachhouse.jpg');"></div>
+      <h3>Oak Suite</h3>
+      <p>Super king-size bed, separate lounge seating, &pound;185/night</p>
     </div>
     <div class="card">
       <div class="card-image" style="background-image: url('/static/img/room-willow.jpg');"></div>
       <h3>Willow Suite</h3>
-      <p>King bed, freestanding bath, from &pound;225/night</p>
-    </div>
-    <div class="card">
-      <div class="card-image" style="background-image: url('/static/img/room-loft.jpg');"></div>
-      <h3>Loft Retreat</h3>
-      <p>Exposed beams, private terrace, from &pound;280/night</p>
+      <p>Super king-size bed, separate lounge, large en-suite, &pound;210/night</p>
     </div>
     <div class="card">
       <div class="card-image" style="background-image: url('/static/img/room-twin.jpg');"></div>
-      <h3>Twin Room</h3>
-      <p>Two single beds, ground floor, from &pound;135/night</p>
+      <h3>Meadow Twin</h3>
+      <p>Two single beds, en-suite bathroom, &pound;130/night</p>
     </div>
     <div class="card">
       <div class="card-image" style="background-image: url('/static/img/room-family.jpg');"></div>
+      <h3>Cotswold Family Room</h3>
+      <p>Sleeps 4, king-size bed and two single beds, &pound;195/night</p>
+    </div>
+    <div class="card">
+      <div class="card-image" style="background-image: url('/static/img/room-loft.jpg');"></div>
       <h3>Hayloft Family Suite</h3>
-      <p>Sleeps 4, separate lounge area, from &pound;310/night</p>
-    </div>
-    <div class="card">
-      <div class="card-image" style="background-image: url('/static/img/room-attic.jpg');"></div>
-      <h3>Rose Attic</h3>
-      <p>Cosy room under the eaves, from &pound;120/night</p>
-    </div>
-    <div class="card">
-      <div class="card-image" style="background-image: url('/static/img/room-honeymoon.jpg');"></div>
-      <h3>Honeymoon Suite</h3>
-      <p>Four-poster bed, roll-top bath, from &pound;295/night</p>
-    </div>
-    <div class="card">
-      <div class="card-image" style="background-image: url('/static/img/room-studio.jpg');"></div>
-      <h3>Courtyard Studio</h3>
-      <p>Self-catering kitchenette, from &pound;160/night</p>
+      <p>Sleeps 4, separate sleeping area, lounge seating, &pound;225/night</p>
     </div>
     <div class="card">
       <div class="card-image" style="background-image: url('/static/img/room-stables.jpg');"></div>
-      <h3>The Stables</h3>
-      <p>Converted stable room, rustic charm, from &pound;175/night</p>
-    </div>
-    <div class="card">
-      <div class="card-image" style="background-image: url('/static/img/room-terrace.jpg');"></div>
-      <h3>Terrace View Room</h3>
-      <p>Private balcony, garden views, from &pound;240/night</p>
+      <h3>Courtyard Double</h3>
+      <p>Double bed, courtyard view, ground floor, &pound;110/night</p>
     </div>
     <div class="card">
       <div class="card-image" style="background-image: url('/static/img/room-library.jpg');"></div>
-      <h3>Library Room</h3>
-      <p>Reading nook, queen bed, from &pound;155/night</p>
+      <h3>Bluebell Room</h3>
+      <p>King-size bed, premium bedding, garden-facing window, &pound;155/night</p>
     </div>
     <div class="card">
-      <div class="card-image" style="background-image: url('/static/img/room-coachhouse.jpg');"></div>
-      <h3>Coach House Room</h3>
-      <p>Bright &amp; simple, ground floor, from &pound;130/night</p>
+      <div class="card-image" style="background-image: url('/static/img/room-studio.jpg');"></div>
+      <h3>Orchard Suite</h3>
+      <p>Sleeps 3, king-size bed and sofa bed, &pound;200/night</p>
     </div>
   </div>
 </section>
@@ -97,44 +88,45 @@
     <div class="amenity-item">
       <div class="amenity-icon">🍳</div>
       <h4>Breakfast Included</h4>
-      <p>Served daily, 7:30&ndash;10:30am</p>
+      <p>Served daily, 7:30&ndash;10:00am</p>
     </div>
     <div class="amenity-item">
       <div class="amenity-icon">🐾</div>
       <h4>Pet Friendly</h4>
-      <p>Selected rooms welcome pets</p>
+      <p>Dogs welcome in selected rooms, &pound;15/night</p>
     </div>
     <div class="amenity-item">
       <div class="amenity-icon">🔄</div>
       <h4>Free Cancellation</h4>
-      <p>Up to 48 hours before arrival</p>
+      <p>Up to 48 hours before arrival on flexible bookings</p>
     </div>
     <div class="amenity-item">
       <div class="amenity-icon">📶</div>
       <h4>Free Wi-Fi</h4>
-      <p>High-speed access throughout</p>
+      <p>Complimentary throughout the hotel</p>
     </div>
     <div class="amenity-item">
       <div class="amenity-icon">🛎️</div>
-      <h4>24/7 Reception</h4>
-      <p>We're here whenever you arrive</p>
+      <h4>Reception</h4>
+      <p>Open daily, 7am&ndash;10pm</p>
     </div>
     <div class="amenity-item">
       <div class="amenity-icon">🍷</div>
-      <h4>On-site Restaurant</h4>
-      <p>Locally sourced, seasonal menu</p>
+      <h4>Restaurant &amp; Bar</h4>
+      <p>Traditional British dishes, lunch and dinner</p>
     </div>
     <div class="amenity-item">
       <div class="amenity-icon">🌿</div>
-      <h4>Garden &amp; Terrace</h4>
-      <p>Quiet outdoor spaces to relax</p>
+      <h4>Garden</h4>
+      <p>Landscaped garden with outdoor seating</p>
     </div>
   </div>
 </section>
 
 <footer class="site-footer" id="contact">
-  <p>{{ hotel_name }} &middot; 12 Mill Lane, Cotswolds &middot; 01234 567890</p>
-  <p class="demo-note">This is a demo hotel website built to showcase Smart Enquiry Solutions in action.</p>
+  <p>{{ hotel_name }} &middot; {{ contact.address }}</p>
+  <p>{{ contact.phone }} &middot; {{ contact.email }}</p>
+  <p class="demo-note">The Willowbrook Inn is a fictional hotel. This demo website was built to showcase Smart Enquiry Solutions in action, and the contact details are not real.</p>
 </footer>
 
 {% endblock %}

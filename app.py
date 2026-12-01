@@ -1,6 +1,8 @@
 import json
 import os
+import re
 import threading
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -60,6 +62,13 @@ def _require_password():
 
 HOTEL_NAME = "The Willowbrook Inn"
 HOTEL_TAGLINE = "A boutique stay in the heart of the Cotswolds"
+# Contact details shown in the footer and in the chat's error messages. Keep
+# them in step with the chatbot's knowledge base (hotel_agent/docs/willowbrook).
+HOTEL_CONTACT = {
+    "address": "18 Willow Lane, Bourton-on-the-Water, Gloucestershire, GL54 2AA",
+    "phone": "+44 20 7946 0958",
+    "email": "hello@willowbrookinn.example",
+}
 
 # Third-party integrations, read from the environment so no account IDs are
 # hard-coded into the repo. Drop in the values and the widgets activate; leave
@@ -96,39 +105,56 @@ GHL = {
 
 @app.context_processor
 def inject_integrations():
-    # Makes `chatbot` and `ghl` available to every template, including base.html.
-    return {"chatbot": CHATBOT, "ghl": GHL}
+    # Makes `chatbot`, `ghl` and `contact` available to every template, including base.html.
+    return {"chatbot": CHATBOT, "ghl": GHL, "contact": HOTEL_CONTACT}
 
 
 # ---- Chatbot proxy -> Hugging Face Gradio Space -----------------------------
 # Connects once, lazily (so startup stays fast and works offline until first
 # use). The Space may take ~20-30s to wake from sleep on the first request.
+#
+# The Space remembers each session's conversation (that is how the bot follows a
+# multi-message booking enquiry). If every visitor used the same session they
+# would all be in ONE conversation, and the bot could repeat one guest's name or
+# contact details to another. So each visitor's chat gets its own session id,
+# sent by the widget as `conversation_id`.
 _hf_client = None
+_hf_lock = threading.Lock()
+_VALID_CONVERSATION_ID = re.compile(r"^[A-Za-z0-9-]{16,64}$")
 
 
-def _chat_client():
+def _ask_chatbot(message: str, conversation_id: str) -> str:
     global _hf_client
-    if _hf_client is None:
-        from gradio_client import Client
-        _hf_client = Client(CHATBOT_HF_SPACE)
-    return _hf_client
+    # One call at a time: the session id is set on the shared client just
+    # before the call, so two overlapping calls must not swap it mid-request.
+    with _hf_lock:
+        if _hf_client is None:
+            from gradio_client import Client
+            _hf_client = Client(CHATBOT_HF_SPACE)
+        _hf_client.session_hash = conversation_id
+        return _hf_client.predict(message, api_name="/chat")
 
 
 @app.route("/chat", methods=["POST"])
 def chat():
-    """The widget posts {message, ...}; we forward to the HF Space and return
-    {answer, sources} so the existing front-end needs no changes."""
+    """The widget posts {message, conversation_id, ...}; we forward to the HF
+    Space and return {answer, sources} so the front-end stays simple."""
     data = request.get_json(silent=True) or {}
     message = (data.get("message") or "").strip()
     if not message:
         return jsonify({"answer": "Please type a question.", "sources": []}), 400
+    conversation_id = str(data.get("conversation_id") or "")
+    if not _VALID_CONVERSATION_ID.match(conversation_id):
+        # No usable id (e.g. an old cached page): answer without memory rather
+        # than drop this visitor into somebody else's conversation.
+        conversation_id = uuid.uuid4().hex
     try:
-        answer = _chat_client().predict(message, api_name="/chat")
+        answer = _ask_chatbot(message, conversation_id)
     except Exception:
         _log_chat(message, "(connection error)", ok=False)
         return jsonify({
             "answer": "Sorry, I had trouble connecting. Please try again, "
-                      "or call reception on 01234 567890.",
+                      f"or call us on {HOTEL_CONTACT['phone']}.",
             "sources": [],
         }), 502
     _log_chat(message, answer, ok=True)
