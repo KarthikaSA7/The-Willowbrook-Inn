@@ -183,6 +183,10 @@
     panel.classList.contains("open") ? closePanel() : openPanel();
   });
   closeBtn.addEventListener("click", closePanel);
+  // Any "Try the concierge" / "Open the chat" link on the page opens the widget.
+  document.querySelectorAll("[data-open-chat]").forEach((el) => {
+    el.addEventListener("click", (e) => { e.preventDefault(); openPanel(); });
+  });
 
   function addMessage(who, text, sources) {
     const row = document.createElement("div");

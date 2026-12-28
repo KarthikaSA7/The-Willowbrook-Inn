@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
+<div class="demo-ribbon">
+  <span><strong>Demonstration website.</strong> The Willowbrook Inn is a fictional hotel built to show the <a class="se-link" href="https://smartenquirysolutions.co.uk/" target="_blank" rel="noopener">Smart Enquiry Solutions</a> AI enquiry assistant in action.</span>
+  <a href="#" class="demo-ribbon-cta" data-open-chat>Try the concierge &rarr;</a>
+</div>
 <nav class="site-nav">
   <div class="logo">{{ hotel_name }}</div>
   <div class="nav-links">
@@ -119,6 +123,29 @@
       <div class="amenity-icon">🌿</div>
       <h4>Garden</h4>
       <p>Landscaped garden with outdoor seating</p>
+    </div>
+  </div>
+</section>
+
+<section class="section about-demo" id="about-demo">
+  <p class="eyebrow">ABOUT THIS DEMONSTRATION</p>
+  <h2>What you're looking at</h2>
+  <p class="about-demo-lead">The Willowbrook Inn is a fictional hotel. This website is a working demonstration of the AI website enquiry assistant provided by <a class="se-link" href="https://smartenquirysolutions.co.uk/" target="_blank" rel="noopener">Smart Enquiry Solutions</a>. The concierge answers guests' questions from the hotel's own knowledge base, recommends rooms, and collects the details of a booking enquiry so the team can follow up, 24 hours a day.</p>
+  <div class="about-demo-grid">
+    <div class="about-demo-card">
+      <h3>1. Try the concierge</h3>
+      <p>Open the chat and ask about rooms, prices, parking or pets. Then start a booking enquiry and watch it collect the details one step at a time.</p>
+      <a href="#" class="btn btn-primary" data-open-chat>Open the chat</a>
+    </div>
+    <div class="about-demo-card">
+      <h3>2. See the other channels</h3>
+      <p>The same enquiries arrive from WhatsApp and missed calls and land in one team inbox.</p>
+      <p class="about-demo-links"><a href="/whatsapp">WhatsApp</a> &middot; <a href="/missed-call">Missed-call text-back</a> &middot; <a href="/inbox">Team inbox</a></p>
+    </div>
+    <div class="about-demo-card">
+      <h3>3. Get it for your business</h3>
+      <p>Smart Enquiry Solutions sets this up for hotels and local businesses: trained on your rooms, rates and policies, with your branding, in days.</p>
+      <a href="https://smartenquirysolutions.co.uk/" target="_blank" rel="noopener" class="btn btn-nav">Visit smartenquirysolutions.co.uk</a>
     </div>
   </div>
 </section>
