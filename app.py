@@ -103,10 +103,16 @@ GHL = {
 }
 
 
+# Cache-busting for the stylesheet: the file's modification time goes on the
+# <link> URL, so browsers fetch the new CSS after every deploy.
+_STYLE_PATH = Path(__file__).parent / "static" / "css" / "style.css"
+CSS_VERSION = int(_STYLE_PATH.stat().st_mtime) if _STYLE_PATH.exists() else 0
+
+
 @app.context_processor
 def inject_integrations():
-    # Makes `chatbot`, `ghl` and `contact` available to every template, including base.html.
-    return {"chatbot": CHATBOT, "ghl": GHL, "contact": HOTEL_CONTACT}
+    # Makes `chatbot`, `ghl`, `contact` and `css_version` available to every template, including base.html.
+    return {"chatbot": CHATBOT, "ghl": GHL, "contact": HOTEL_CONTACT, "css_version": CSS_VERSION}
 
 
 # ---- Chatbot proxy -> Hugging Face Gradio Space -----------------------------
