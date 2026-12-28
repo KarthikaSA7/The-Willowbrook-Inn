@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="demo-ribbon">
-  <span><strong>Demonstration website.</strong> The Willowbrook Inn is a fictional hotel built to show the <a class="se-link" href="https://smartenquirysolutions.co.uk/" target="_blank" rel="noopener">Smart Enquiry Solutions</a> AI enquiry assistant in action.</span>
-  <a href="#" class="demo-ribbon-cta" data-open-chat>Try the concierge &rarr;</a>
+  <span><strong>Demonstration website.</strong> Miss a call while you're looking after guests? The Willowbrook Inn is a fictional hotel built to show how <a class="se-link" href="https://smartenquirysolutions.co.uk/" target="_blank" rel="noopener">Smart Enquiry Solutions</a> texts the caller back, captures the booking enquiry and alerts your phone.</span>
+  <a href="/missed-call" class="demo-ribbon-cta">See what happens when you miss a call &rarr;</a>
 </div>
 <nav class="site-nav">
   <div class="logo">{{ hotel_name }}</div>
@@ -130,24 +130,25 @@
 <section class="section about-demo" id="about-demo">
   <p class="eyebrow">ABOUT THIS DEMONSTRATION</p>
   <h2>What you're looking at</h2>
-  <p class="about-demo-lead">The Willowbrook Inn is a fictional hotel. This website is a working demonstration of the AI website enquiry assistant provided by <a class="se-link" href="https://smartenquirysolutions.co.uk/" target="_blank" rel="noopener">Smart Enquiry Solutions</a>. The concierge answers guests' questions from the hotel's own knowledge base, recommends rooms, and collects the details of a booking enquiry so the team can follow up, 24 hours a day.</p>
+  <p class="about-demo-lead">The Willowbrook Inn is a fictional hotel. This website is a working demonstration of the enquiry service provided by <a class="se-link" href="https://smartenquirysolutions.co.uk/" target="_blank" rel="noopener">Smart Enquiry Solutions</a>. When you're busy with guests and miss a call or a website enquiry, it replies within seconds, answers the guest's questions, collects the booking details, and alerts your mobile, so the guest doesn't book with the next hotel.</p>
   <div class="about-demo-grid">
     <div class="about-demo-card">
-      <h3>1. Try the concierge</h3>
-      <p>Open the chat and ask about rooms, prices, parking or pets. Then start a booking enquiry and watch it collect the details one step at a time.</p>
-      <a href="#" class="btn btn-primary" data-open-chat>Open the chat</a>
+      <h3>1. Miss a call? We text back in seconds</h3>
+      <p>Many booking enquiries still come by phone while you're checking guests in. Simulate a missed call, reply as the guest, and watch the booking details get captured and your phone alerted.</p>
+      <a href="/missed-call" class="btn btn-primary">Run the missed-call demo</a>
     </div>
     <div class="about-demo-card">
-      <h3>2. See the other channels</h3>
-      <p>The same enquiries arrive from WhatsApp and missed calls and land in one team inbox.</p>
-      <p class="about-demo-links"><a href="/whatsapp">WhatsApp</a> &middot; <a href="/missed-call">Missed-call text-back</a> &middot; <a href="/inbox">Team inbox</a></p>
+      <h3>2. Website visitors get answers instantly</h3>
+      <p>The same concierge runs the chat on this site: rooms, prices, parking, pets, and a booking enquiry collected one step at a time, 24 hours a day.</p>
+      <a href="#" class="btn btn-nav" data-open-chat>Open the chat</a>
     </div>
     <div class="about-demo-card">
-      <h3>3. Get it for your business</h3>
-      <p>Smart Enquiry Solutions sets this up for hotels and local businesses: trained on your rooms, rates and policies, with your branding, in days.</p>
-      <a href="https://smartenquirysolutions.co.uk/" target="_blank" rel="noopener" class="btn btn-nav">Visit smartenquirysolutions.co.uk</a>
+      <h3>3. Everything lands in one place</h3>
+      <p>Calls, texts, WhatsApp and website chats arrive in one team inbox with the details already collected, and up to three team members get a mobile notification.</p>
+      <p class="about-demo-links"><a href="/inbox">Team inbox</a> &middot; <a href="/whatsapp">WhatsApp</a></p>
     </div>
   </div>
+  <p class="about-demo-cta">Want this for your hotel? <a class="se-link" href="https://smartenquirysolutions.co.uk/" target="_blank" rel="noopener">Smart Enquiry Solutions</a> sets it up with your rooms, rates, policies and branding, in days.</p>
 </section>
 
 <footer class="site-footer" id="contact">

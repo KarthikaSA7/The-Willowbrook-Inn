@@ -1,35 +1,202 @@
 {% extends "base.html" %}
+{% block title %}What happens when you miss a call | {{ hotel_name }}{% endblock %}
 {% block content %}
-<div class="mockup-page two-phones">
-  <div class="phone-frame small">
-    <div class="phone-notch"></div>
-    <div class="call-screen">
-      <p class="call-label">Missed call</p>
-      <div class="call-avatar">?</div>
-      <p class="call-name">Unknown Guest</p>
-      <p class="call-number">+44 7700 900123</p>
-      <p class="call-time">Today, 21:07</p>
+<div class="sim-page">
+  <div class="sim-wrap">
+    <a href="/" class="back-link">&larr; Back to website</a>
+    <p class="sim-kicker">Missed-call text-back demo</p>
+    <h1>What happens when you miss a call</h1>
+    <p class="sim-lead">You're checking guests in, serving breakfast or turning rooms, and the phone rings out. Normally that caller books with the next hotel on the list. Here, they get a text back within seconds, the concierge answers their questions and collects the booking enquiry, and your phone is alerted. Press the button and then reply as the guest.</p>
+    <div class="sim-controls">
+      <button type="button" class="btn btn-primary sim-start" id="simStart">Simulate a missed call</button>
+      <span class="sim-status" id="simStatus">Nothing has happened yet.</span>
     </div>
-  </div>
 
-  <div class="arrow">&#10132;<span>auto-triggered in 60 seconds</span></div>
+    <div class="sim-stage">
+      <div class="sim-col">
+        <p class="sim-label">1 &middot; Reception phone, unanswered</p>
+        <div class="phone-frame small">
+          <div class="phone-notch"></div>
+          <div class="call-screen" id="simCall">
+            <p class="call-label" id="simCallLabel">Idle</p>
+            <div class="call-avatar">?</div>
+            <p class="call-name">Unknown guest</p>
+            <p class="call-number">+44 7700 900123</p>
+            <p class="call-time" id="simCallTime">&nbsp;</p>
+            <p class="call-note" id="simCallNote">Waiting for the demo to start</p>
+          </div>
+        </div>
+      </div>
 
-  <div class="phone-frame small">
-    <div class="phone-notch"></div>
-    <div class="wa-header sms">
-      <span class="wa-back">&#8592;</span>
-      <div class="wa-title">
-        <div class="wa-name">{{ hotel_name }}</div>
-        <div class="wa-status">SMS</div>
+      <div class="sim-col sim-col-wide">
+        <p class="sim-label">2 &middot; The guest's phone</p>
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="wa-header sms">
+            <span class="wa-back">&#8592;</span>
+            <div class="wa-title">
+              <div class="wa-name">{{ hotel_name }}</div>
+              <div class="wa-status">SMS</div>
+            </div>
+          </div>
+          <div class="wa-body sim-thread" id="simThread">
+            <p class="sim-empty" id="simEmpty">No messages yet. Simulate a missed call to see the text-back arrive.</p>
+          </div>
+          <form class="sim-input" id="simForm">
+            <input id="simInput" type="text" placeholder="Reply as the guest…" autocomplete="off" disabled>
+            <button type="submit" id="simSend" disabled>Send</button>
+          </form>
+          <div class="sim-chips" id="simChips" hidden>
+            <button type="button" class="sim-chip">Do you have a double room this Saturday for 2 nights?</button>
+            <button type="button" class="sim-chip">Is parking free, and can I bring my dog?</button>
+            <button type="button" class="sim-chip">What's your cheapest room for a couple?</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-col">
+        <p class="sim-label">3 &middot; Your phone, alerted</p>
+        <div class="phone-frame small lock">
+          <div class="phone-notch"></div>
+          <div class="lock-screen sim-lock">
+            <p class="lock-time" id="simLockTime">--:--</p>
+            <p class="lock-date">Smart Enquiry alerts</p>
+            <div id="simNotifs"></div>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="wa-body">
-      <div class="wa-bubble out">
-        Sorry we missed your call! We're a small team so we can't always pick up &mdash; but we're here now. What can we help with? You can also book directly: willowbrookinn.example/book
-        <span class="wa-time">21:08</span>
-      </div>
+
+    <div class="sim-after">
+      <p>Every reply above is answered live by the same concierge that runs the website chat, using the hotel's knowledge base. The captured enquiry lands in the <a href="/inbox">team inbox</a> alongside website chats and WhatsApp messages. In a live setup the text goes to the caller's real number from the hotel's own number, about 30 seconds after the missed call.</p>
+      <p class="sim-note">Want to feel it on your own phone? A live demo number can be added so you can call it, hang up and receive the text yourself. Ask <a class="se-link" href="https://smartenquirysolutions.co.uk/" target="_blank" rel="noopener">Smart Enquiry Solutions</a>.</p>
     </div>
   </div>
 </div>
-<p class="mockup-caption">Missed-call recovery &mdash; an unanswered call becomes an instant SMS instead of a lost enquiry.</p>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const TEXTBACK = "Sorry we missed your call! We're a small team at " + {{ hotel_name|tojson }} + " so we can't always pick up, but we're here now. Just reply with what you need: dates, number of guests, or any question about the hotel, and we'll help straight away.";
+  const CALLER = "+44 7700 900123";
+  const $ = (id) => document.getElementById(id);
+  const startBtn = $("simStart"), status = $("simStatus");
+  const callLabel = $("simCallLabel"), callTime = $("simCallTime"), callNote = $("simCallNote"), callScreen = $("simCall");
+  const thread = $("simThread"), empty = $("simEmpty"), form = $("simForm"), input = $("simInput"), sendBtn = $("simSend"), chips = $("simChips");
+  const notifs = $("simNotifs"), lockTime = $("simLockTime");
+
+  let conversationId = null, replies = 0, running = false;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const now = () => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+
+  function setStatus(text) { status.textContent = text; }
+  function addSms(dir, text) {
+    empty.hidden = true;
+    const b = document.createElement("div");
+    b.className = "wa-bubble " + dir;
+    b.textContent = text;
+    const t = document.createElement("span");
+    t.className = "wa-time";
+    t.textContent = now() + (dir === "out" ? " \u2713\u2713" : "");
+    b.appendChild(t);
+    thread.appendChild(b);
+    thread.scrollTop = thread.scrollHeight;
+    return b;
+  }
+  function showTyping() {
+    const d = document.createElement("div");
+    d.className = "sim-typing";
+    d.innerHTML = "<span></span><span></span><span></span>";
+    thread.appendChild(d);
+    thread.scrollTop = thread.scrollHeight;
+    return d;
+  }
+  function notify(title, body, when) {
+    lockTime.textContent = now();
+    const n = document.createElement("div");
+    n.className = "push sim-push";
+    n.innerHTML = '<div class="push-head"><span class="push-app">Smart Enquiry</span><span class="push-when">' + (when || "now") + "</span></div><strong></strong><p></p>";
+    n.querySelector("strong").textContent = title;
+    n.querySelector("p").textContent = body;
+    notifs.prepend(n);
+  }
+  function reset() {
+    conversationId = newId(); replies = 0;
+    thread.querySelectorAll(".wa-bubble, .sim-typing").forEach((e) => e.remove());
+    empty.hidden = false;
+    notifs.innerHTML = "";
+    lockTime.textContent = "--:--";
+    input.disabled = true; sendBtn.disabled = true; chips.hidden = true;
+    callScreen.classList.remove("ringing", "missed");
+    callLabel.textContent = "Idle"; callTime.innerHTML = "&nbsp;"; callNote.textContent = "Waiting for the demo to start";
+  }
+
+  async function run() {
+    if (running) return;
+    running = true; startBtn.disabled = true;
+    reset();
+    callScreen.classList.add("ringing");
+    callLabel.textContent = "Incoming call\u2026";
+    callNote.textContent = "You're checking a guest in. Nobody is free to answer.";
+    setStatus("Ringing\u2026 nobody can answer.");
+    await wait(3200);
+    callScreen.classList.remove("ringing"); callScreen.classList.add("missed");
+    callLabel.textContent = "Missed call";
+    callTime.textContent = "Today, " + now();
+    callNote.textContent = "Call missed. Text-back triggered automatically.";
+    setStatus("Missed. Sending the text-back\u2026");
+    await wait(1200);
+    const typing = showTyping();
+    await wait(1600);
+    typing.remove();
+    addSms("in", TEXTBACK);
+    notify("Missed call: " + CALLER, "Text-back sent automatically. Waiting for the caller's reply.");
+    setStatus("Text-back delivered. Now reply as the guest, or pick a suggestion.");
+    input.disabled = false; sendBtn.disabled = false; chips.hidden = false;
+    input.focus();
+    running = false; startBtn.disabled = false; startBtn.textContent = "Start again";
+  }
+
+  async function send(text) {
+    if (!text || input.disabled) return;
+    chips.hidden = true;
+    addSms("out", text);
+    input.value = ""; input.disabled = true; sendBtn.disabled = true;
+    replies += 1;
+    if (replies === 1) {
+      notify("New enquiry by text from " + CALLER, "\u201c" + text + "\u201d");
+      setStatus("The concierge is answering and collecting the booking details\u2026");
+    }
+    const typing = showTyping();
+    try {
+      const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, conversation_id: conversationId, channel: "missed-call-sms" }),
+      });
+      typing.remove();
+      if (!res.ok) throw new Error("Server error " + res.status);
+      const data = await res.json();
+      addSms("in", data.answer);
+      const a = (data.answer || "").toLowerCase();
+      if (a.includes("collected your enquiry") || a.includes("not yet a confirmed booking")) {
+        notify("Booking enquiry captured from " + CALLER, "Room, dates, guests and contact details recorded. Open the team inbox to confirm with the guest.");
+        setStatus("Done: the enquiry is captured and the team has been alerted. Keep chatting or start again.");
+      }
+    } catch (err) {
+      typing.remove();
+      addSms("in", "Sorry, I had trouble connecting. Please try again in a moment.");
+    } finally {
+      input.disabled = false; sendBtn.disabled = false; input.focus();
+    }
+  }
+
+  startBtn.addEventListener("click", run);
+  form.addEventListener("submit", (e) => { e.preventDefault(); send(input.value.trim()); });
+  chips.querySelectorAll(".sim-chip").forEach((c) => c.addEventListener("click", () => send(c.textContent)));
+  if (new URLSearchParams(window.location.search).get("auto") === "1") run();
+})();
+</script>
 {% endblock %}

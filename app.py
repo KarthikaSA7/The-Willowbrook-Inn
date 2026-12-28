@@ -28,10 +28,11 @@ def _client_ip() -> str:
     return fwd.split(",")[0].strip() if fwd else (request.remote_addr or "?")
 
 
-def _log_chat(message: str, answer: str, ok: bool) -> None:
+def _log_chat(message: str, answer: str, ok: bool, channel: str = "web") -> None:
     entry = {
         "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "ip": _client_ip(),
+        "channel": channel,   # "web" for the site widget, "missed-call-sms" for the simulator
         "message": message,
         "answer": answer,
         "ok": ok,
@@ -154,16 +155,17 @@ def chat():
         # No usable id (e.g. an old cached page): answer without memory rather
         # than drop this visitor into somebody else's conversation.
         conversation_id = uuid.uuid4().hex
+    channel = str(data.get("channel") or "web")[:30]
     try:
         answer = _ask_chatbot(message, conversation_id)
     except Exception:
-        _log_chat(message, "(connection error)", ok=False)
+        _log_chat(message, "(connection error)", ok=False, channel=channel)
         return jsonify({
             "answer": "Sorry, I had trouble connecting. Please try again, "
                       f"or call us on {HOTEL_CONTACT['phone']}.",
             "sources": [],
         }), 502
-    _log_chat(message, answer, ok=True)
+    _log_chat(message, answer, ok=True, channel=channel)
     return jsonify({"answer": answer, "sources": []})
 
 
@@ -194,9 +196,10 @@ def admin_chats():
     last = entries[-1]["ts"] if entries else "—"
     rows = "".join(
         f"<tr><td>{escape(e.get('ts',''))}</td><td>{escape(e.get('ip',''))}</td>"
+        f"<td>{'missed-call text' if e.get('channel') == 'missed-call-sms' else 'website chat'}</td>"
         f"<td>{escape(e.get('message',''))}</td><td>{escape(e.get('answer',''))}</td></tr>"
         for e in reversed(entries[-300:])
-    ) or "<tr><td colspan='4' style='text-align:center;padding:24px'>No chats yet.</td></tr>"
+    ) or "<tr><td colspan='5' style='text-align:center;padding:24px'>No chats yet.</td></tr>"
 
     return f"""<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -221,7 +224,7 @@ def admin_chats():
   <div class="card"><div class="n" style="font-size:.95rem">{escape(first)}</div><div class="l">First (UTC)</div></div>
   <div class="card"><div class="n" style="font-size:.95rem">{escape(last)}</div><div class="l">Latest (UTC)</div></div>
 </div>
-<table><thead><tr><th>Time (UTC)</th><th>Visitor</th><th>Question</th><th>Answer</th></tr></thead>
+<table><thead><tr><th>Time (UTC)</th><th>Visitor</th><th>Channel</th><th>Question</th><th>Answer</th></tr></thead>
 <tbody>{rows}</tbody></table>
 </body></html>"""
 
